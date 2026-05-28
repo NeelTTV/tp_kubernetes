@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flatnotes
+  namespace: prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flatnotes
+  template:
+    metadata:
+      labels:
+        app: flatnotes
+    spec:
+      containers:
+      - name: flatnotes
+        image: dullage/flatnotes:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: FLATNOTES_AUTH_TYPE
+          value: "none"
+
+        volumeMounts:
+        - mountPath: /data
+          name: flatnotes-storage
+
+      volumes:
+      - name: flatnotes-storage
+        persistentVolumeClaim:
+          claimName: flatnotes-pvc

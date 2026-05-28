@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gitea
+  namespace: prod
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gitea
+  template:
+    metadata:
+      labels:
+        app: gitea
+    spec:
+      containers:
+      - name: gitea
+        image: gitea/gitea:latest
+        ports:
+        - containerPort: 3000
+
+        env:
+        - name: GITEA__database__DB_TYPE
+          value: postgres
+
+        - name: GITEA__database__HOST
+          value: postgres:5432
+
+        - name: GITEA__database__NAME
+          value: gitea
+
+        - name: GITEA__database__USER
+          value: admin
+
+        - name: GITEA__database__PASSWD
+          value: admin123
+
+        volumeMounts:
+        - mountPath: /data
+          name: gitea-storage
+
+      volumes:
+      - name: gitea-storage
+        persistentVolumeClaim:
+          claimName: gitea-pvc
